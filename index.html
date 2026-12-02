@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bhumika Sharma Portfolio</title>
+<meta name="description" content="Bhumika Sharma, UI/UX designer in Bangalore. Case studies, live websites and app design work.">
+<meta property="og:title" content="Bhumika Sharma, UI/UX Designer">
+<meta property="og:description" content="Case studies, live websites and app design work.">
+<meta property="og:image" content="img/lumera.jpg">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: personal, name-led portfolio. Giant interactive name, 3D screen stack, cards that morph
+   into full-screen case studies, a physics toolbox. Cobalt + butter on cool paper. */
+:root {
+  --paper: #F3F3EF;
+  --paper-2: #E8E8E2;
+  --card: #FFFFFF;
+  --ink: #111216;
+  --muted: #5F616B;
+  --line: rgba(17, 18, 22, .12);
+  --accent: #2B3BFF;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(43, 59, 255, .08);
+  --butter: #F1E46A;
+  --butter-ink: #111216;
+  --shadow: 0 24px 50px -24px rgba(17, 18, 40, .45);
+
+  --f-display: "Syne", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --max: 1200px;
+  --radius: 16px;
+  --ease: cubic-bezier(.7, 0, .2, 1);
+  --out: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0E0F13; --paper-2: #16171D; --card: #1B1C23; --ink: #ECECE6; --muted: #9C9DA8;
+    --line: rgba(236, 236, 230, .12); --accent: #7C87FF; --accent-ink: #0E0F13; --accent-soft: rgba(124, 135, 255, .12);
+    --butter: #E9DC5C; --butter-ink: #111216; --shadow: 0 24px 50px -24px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0E0F13; --paper-2: #16171D; --card: #1B1C23; --ink: #ECECE6; --muted: #9C9DA8;
+  --line: rgba(236, 236, 230, .12); --accent: #7C87FF; --accent-ink: #0E0F13; --accent-soft: rgba(124, 135, 255, .12);
+  --butter: #E9DC5C; --butter-ink: #111216; --shadow: 0 24px 50px -24px rgba(0, 0, 0, .8);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html.locked { overflow: hidden; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.65 var(--f-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--butter); color: var(--butter-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+.wrap { max-width: var(--max); margin-inline: auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.label { font: 500 12px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -.02em; }
+h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.02; font-weight: 700; }
+h3 { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
+p { margin: 0; }
+
+/* Cursor */
+.cursor { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.cursor.show { opacity: 1; }
+.cursor .ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; transition: width .35s var(--out), height .35s var(--out), margin .35s var(--out), background .3s, border-color .3s; }
+.cursor .ring span { font: 600 .74rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); opacity: 0; transition: opacity .2s; }
+.cursor.link .ring { width: 54px; height: 54px; margin: -27px 0 0 -27px; background: var(--accent-soft); border-color: var(--accent); }
+.cursor.big .ring { width: 96px; height: 96px; margin: -48px 0 0 -48px; background: var(--accent); border-color: var(--accent); }
+.cursor.big .ring span { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .cursor { display: none; } }
+
+/* Nav */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: color-mix(in srgb, var(--paper) 84%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.mark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: 800 .95rem/1 var(--f-display); letter-spacing: -.02em; transition: transform .5s var(--out), background .3s; }
+.brand:hover .mark { transform: rotate(-12deg) scale(1.06); background: var(--accent); color: var(--accent-ink); }
+.brand b { font: 700 1.02rem/1 var(--f-display); }
+.nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+.nav ul a { text-decoration: none; color: var(--muted); position: relative; }
+.nav ul a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--out); }
+.nav ul a:hover { color: var(--ink); }
+.nav ul a:hover::after { transform: scaleX(1); transform-origin: left; }
+#progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer; font: 600 .9rem/1 var(--f-body); padding: 14px 22px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; transition: translate .3s var(--out), background .25s, color .25s, border-color .25s; }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.line:hover { background: var(--ink); color: var(--paper); }
+.btn .arr { transition: transform .25s var(--out); }
+.btn:hover .arr { transform: translateX(4px); }
+
+/* Hero */
+.hero { position: relative; padding-block: clamp(40px, 6vw, 72px) clamp(56px, 7vw, 88px); overflow: hidden; }
+.hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.status { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: .82rem; color: var(--muted); }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: #2FA35A; box-shadow: 0 0 0 4px rgba(47, 163, 90, .18); animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(47, 163, 90, .05); } }
+.role { font: 500 .8rem/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.name { margin-top: clamp(18px, 3vw, 30px); font-size: clamp(3.6rem, 13.5vw, 11.5rem); line-height: .88; font-weight: 600; letter-spacing: -.045em; user-select: none; }
+.name .row { display: block; white-space: nowrap; }
+.name .row + .row { padding-left: clamp(0px, 9vw, 140px); }
+.ch { display: inline-block; transition: font-weight .25s var(--out), translate .25s var(--out), color .25s; }
+.name .dot { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .ch { animation: rise 1s var(--out) both; animation-delay: calc(var(--i) * 45ms + 80ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(60%) rotate(8deg); } }
+  .intro { animation: fadeUp .9s var(--out) both; animation-delay: calc(var(--d, 0) * 1ms + 600ms); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } }
+}
+.hero-grid { margin-top: clamp(32px, 5vw, 56px); display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.lede { font: 600 clamp(1.4rem, 2.4vw, 1.9rem)/1.2 var(--f-display); letter-spacing: -.01em; max-width: 18em; }
+.lede em { font-style: normal; background: linear-gradient(transparent 62%, var(--butter) 62%); color: var(--ink); }
+.sub { margin-top: 16px; color: var(--muted); max-width: 32em; font-size: 1.04rem; }
+.ctas { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+.stage { position: relative; }
+.stack { position: relative; aspect-ratio: 1 / .78; max-width: 100%; transform-style: preserve-3d; transform: perspective(1500px) rotateX(var(--sx, 8deg)) rotateY(var(--sy, -14deg)); transition: transform .7s var(--out); }
+.shot { position: absolute; width: 70%; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); box-shadow: var(--shadow); cursor: pointer; text-align: left; transform: translateZ(var(--z, 0px)) rotate(var(--r, 0deg)) scale(var(--sc, 1)); transition: transform .5s var(--out), box-shadow .3s; }
+.shot:hover, .shot:focus-visible { --sc: 1.05; z-index: 5; }
+.shot .bar { display: flex; gap: 5px; padding: 8px 10px; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+.shot .bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.shot img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; width: 100%; }
+.shot.s1 { left: 0; top: 0; --z: 0px; --r: -3deg; }
+.shot.s2 { right: 0; top: 22%; --z: 70px; --r: 2deg; z-index: 2; }
+.shot.s3 { left: 12%; bottom: 0; --z: 140px; --r: -1deg; z-index: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .shot { animation: shotIn 1.1s var(--out) both, drift 7s ease-in-out 1.2s infinite alternate; }
+  .shot.s1 { animation-delay: .5s, 1.2s; } .shot.s2 { animation-delay: .65s, -1.2s; } .shot.s3 { animation-delay: .8s, -3.4s; }
+  @keyframes shotIn { from { opacity: 0; translate: 0 80px; } }
+  @keyframes drift { to { translate: 0 -10px; } }
+}
+.hint { margin-top: 18px; font: 500 .74rem/1.4 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.hint::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+
+/* Ribbons */
+.ribbons { overflow: hidden; padding-block: 34px 44px; }
+.ribbon { display: flex; transform: rotate(-2deg); margin-inline: -40px; background: var(--butter); color: var(--butter-ink); border-block: 1.5px solid var(--ink); }
+.ribbon.two { transform: rotate(1.5deg); margin-top: -14px; background: var(--ink); color: var(--paper); }
+.track { display: flex; flex-shrink: 0; gap: 28px; padding: 14px 14px; white-space: nowrap; font: 700 clamp(1.1rem, 2.2vw, 1.6rem)/1 var(--f-display); letter-spacing: -.01em; }
+.track span::after { content: "✦"; margin-left: 28px; color: var(--accent); }
+.ribbon.two .track span::after { color: var(--butter); }
+@media (prefers-reduced-motion: no-preference) {
+  .track { animation: marq 38s linear infinite; }
+  .ribbon.two .track { animation-direction: reverse; animation-duration: 44s; }
+  .ribbon:hover .track { animation-play-state: paused; }
+  @keyframes marq { to { transform: translateX(-100%); } }
+}
+
+/* Sections */
+section.block { padding-block: clamp(72px, 10vw, 120px); }
+.head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; margin-bottom: clamp(36px, 5vw, 56px); }
+.head .label { margin-bottom: 16px; display: block; }
+.head p.side { max-width: 26em; color: var(--muted); }
+[data-reveal] { transition: opacity .9s var(--out), transform .9s var(--out); transition-delay: calc(var(--d, 0) * 1ms); }
+[data-reveal].pre { opacity: 0; transform: translateY(46px); }
+
+/* Work */
+.projects { display: grid; gap: clamp(28px, 4vw, 44px); }
+.project { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: center; padding: clamp(14px, 2vw, 18px); border-radius: calc(var(--radius) + 6px); background: var(--card); border: 1px solid var(--line); cursor: pointer; transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)); transition: transform .6s var(--out), box-shadow .4s, opacity .9s var(--out); }
+.project.tilting { transition: transform .12s linear, box-shadow .4s; }
+.project:hover, .project:focus-visible { --lift: -6px; box-shadow: var(--shadow); }
+.project::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .28), transparent 45%); mix-blend-mode: soft-light; }
+.project.tilting::after { opacity: 1; }
+.project:nth-child(even) .pimg { order: 2; }
+.pimg { border-radius: var(--radius); overflow: hidden; background: var(--paper-2); }
+.pimg img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; transition: transform .8s var(--out); }
+.project:hover .pimg img { transform: scale(1.04); }
+.pbody { padding: clamp(4px, 1.5vw, 16px); display: grid; gap: 16px; min-width: 0; }
+.pmeta { display: flex; justify-content: space-between; gap: 12px; font: 500 .75rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pbody h3 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); font-weight: 700; letter-spacing: -.03em; }
+.tagline { font: 600 1.04rem/1.4 var(--f-display); color: var(--accent); }
+.desc { color: var(--muted); max-width: 38em; }
+.open-pill { justify-self: start; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 .86rem/1 var(--f-body); transition: background .3s; }
+.open-pill b { font-size: 1.1rem; line-height: 0; transition: transform .45s var(--out); }
+.project:hover .open-pill { background: var(--accent); color: var(--accent-ink); }
+.project:hover .open-pill b { transform: rotate(90deg); }
+
+.live-tag { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin-top: -6px; font: 500 .72rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.live-tag i { width: 8px; height: 8px; border-radius: 50%; background: #2fbf71; box-shadow: 0 0 0 4px rgba(47, 191, 113, .18); }
+.more-head { margin-top: clamp(64px, 9vw, 120px); }
+.bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(16px, 2.4vw, 28px); }
+.bcard { display: grid; align-content: start; gap: 14px; padding: 12px; border-radius: calc(var(--radius) + 4px); background: var(--card); border: 1px solid var(--line); color: inherit; text-decoration: none; transition: transform .5s var(--out), box-shadow .4s; }
+.bcard:hover, .bcard:focus-visible { transform: translateY(-6px); box-shadow: var(--shadow); }
+.bimg { border-radius: var(--radius); overflow: hidden; background: var(--paper-2); }
+.bimg img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .8s var(--out); }
+.bcard:hover .bimg img { transform: scale(1.05); }
+.bbody { display: grid; gap: 8px; padding: 4px 6px 8px; }
+.bbody span { font: 500 .72rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.bbody h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; }
+.bbody b { font: 600 .86rem/1 var(--f-body); color: var(--accent); }
+
+/* About */
+.about { background: var(--paper-2); }
+.about-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+.flip { perspective: 1400px; cursor: pointer; max-width: 430px; width: 100%; justify-self: center; }
+.flip-inner { display: grid; transform-style: preserve-3d; transition: transform 1s var(--ease); }
+.flip.on .flip-inner { transform: rotateY(180deg); }
+.flip:hover:not(.on) .flip-inner { transform: rotateY(-8deg) rotateX(4deg); }
+.face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 22px; padding: 26px; min-height: 420px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; border: 1.5px solid var(--ink); }
+.front { background: var(--accent); color: var(--accent-ink); }
+.front .big { font: 800 clamp(6rem, 14vw, 9rem)/.85 var(--f-display); letter-spacing: -.06em; }
+.front .top, .back .top { display: flex; justify-content: space-between; font: 500 .72rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
+.front .bottom { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+.front .bottom b { font: 700 1.4rem/1.1 var(--f-display); }
+.turn { font: 500 .72rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; padding: 8px 12px; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+.back { transform: rotateY(180deg); background: var(--card); }
+.back dl { margin: 0; display: grid; gap: 0; }
+.back dl div { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--line); }
+.back dt { font: 500 .72rem/1.7 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.back dd { margin: 0; font-weight: 500; }
+.about-copy { display: grid; gap: 20px; }
+.about-copy p { font-size: 1.06rem; max-width: 36em; }
+.about-copy p.muted { color: var(--muted); }
+.beliefs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.beliefs li { padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); font-size: .94rem; transition: transform .35s var(--out), border-color .3s; }
+.beliefs li:hover { transform: translateY(-3px) rotate(-.6deg); border-color: var(--accent); }
+.beliefs b { display: block; font: 700 1rem/1.3 var(--f-display); margin-bottom: 4px; }
+
+/* Skills */
+.skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.skill-col { position: relative; padding: 26px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); display: grid; gap: 16px; align-content: start; transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--out), opacity .9s var(--out); }
+.skill-col.tilting { transition: transform .12s linear; }
+.skill-col .num { font: 800 3.2rem/1 var(--f-display); color: var(--accent); letter-spacing: -.04em; }
+.skill-col p.sum { color: var(--muted); font-size: .94rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.chips li { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; font-size: .86rem; background: var(--paper); transition: transform .3s var(--out), background .25s, color .25s; }
+.chips li:hover { transform: translateY(-3px); background: var(--ink); color: var(--paper); }
+.chips li.key { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.chips li.key:hover { background: var(--accent); color: var(--accent-ink); }
+
+/* Tools: physics box */
+.tools { background: var(--paper-2); }
+.tool-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; align-items: stretch; }
+.toybox { position: relative; height: 440px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--ink); overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; padding: 22px; }
+.toybox::before { content: "toolbox.v1"; position: absolute; right: 16px; bottom: 12px; font: 500 .7rem/1 var(--f-mono); letter-spacing: .1em; color: var(--muted); pointer-events: none; }
+.tool-chip { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 9px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); font: 700 1.02rem/1 var(--f-display); white-space: nowrap; user-select: none; cursor: grab; touch-action: none; }
+.tool-chip i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 600 .74rem/1 var(--f-mono); font-style: normal; background: var(--paper); color: var(--ink); }
+.tool-chip.t2 { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tool-chip.t3 { background: var(--butter); color: var(--butter-ink); }
+.tool-chip.t3 i { background: var(--butter-ink); color: var(--butter); }
+.tool-chip.sel { outline: 3px solid var(--accent); outline-offset: 3px; }
+.tool-chip.grab { cursor: grabbing; }
+.toybox.live .tool-chip { position: absolute; left: 0; top: 0; will-change: transform; }
+.tool-panel { border-radius: 22px; background: var(--ink); color: var(--paper); padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+.tool-panel .label { color: var(--butter); }
+.tool-panel .tp-mono { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font: 700 1.2rem/1 var(--f-mono); }
+.tool-panel h3 { font-size: 2rem; }
+.tool-panel p { color: color-mix(in srgb, var(--paper) 72%, transparent); }
+.tool-panel .tp-body { display: grid; gap: 12px; }
+.tool-panel .spacer { flex: 1; }
+.tool-panel .tp-hint { font: 500 .74rem/1.5 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--paper) 55%, transparent); }
+.tool-panel .btn { border-color: var(--paper); color: var(--paper); justify-content: center; }
+.tool-panel .btn:hover { background: var(--butter); border-color: var(--butter); color: var(--butter-ink); }
+
+/* Process */
+.steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; list-style: none; margin: 0; padding: 34px 0 0; }
+.steps::before, .steps .fill { content: ""; position: absolute; top: 5px; left: 0; right: 0; height: 2px; background: var(--line); }
+.steps .fill { background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.steps li { position: relative; display: grid; gap: 10px; align-content: start; }
+.steps li::before { content: ""; position: absolute; top: -34px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--line); transition: background .4s, border-color .4s, transform .4s var(--out); }
+.steps li.on::before { background: var(--accent); border-color: var(--accent); transform: scale(1.3); }
+.steps .n { font: 500 .78rem/1 var(--f-mono); color: var(--muted); letter-spacing: .1em; transition: color .4s; }
+.steps li.on .n { color: var(--accent); }
+.steps h3 { font-size: 1.7rem; }
+.steps p { color: var(--muted); font-size: .94rem; }
+
+/* Contact */
+.contact { background: var(--accent); color: var(--accent-ink); position: relative; overflow: hidden; }
+.contact .wrap { position: relative; padding-block: clamp(80px, 11vw, 130px); display: grid; gap: 28px; }
+.contact .label { color: inherit; opacity: .8; }
+.contact h2 { font-size: clamp(2.5rem, 7vw, 5.4rem); max-width: 12em; letter-spacing: -.04em; }
+.contact p { max-width: 34em; font-size: 1.06rem; opacity: .85; }
+.contact .btn { border-color: currentColor; color: inherit; }
+.contact .btn.solid { background: var(--butter); border-color: var(--butter); color: var(--butter-ink); }
+.contact .btn.solid:hover { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.contact .btn.line:hover { background: var(--accent-ink); color: var(--accent); }
+.contact .orb { position: absolute; right: -8%; top: -30%; width: min(60vw, 640px); aspect-ratio: 1; border-radius: 50%; border: 1.5px solid currentColor; opacity: .25; pointer-events: none; }
+.contact .orb.o2 { right: 4%; top: 10%; width: min(36vw, 380px); }
+footer { background: var(--ink); color: color-mix(in srgb, var(--paper) 65%, transparent); font-size: .84rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 22px; }
+footer a { color: var(--paper); text-decoration: none; }
+footer nav { display: flex; gap: 18px; }
+
+/* Case study overlay */
+.case { position: fixed; inset: 0; z-index: 50; }
+.case-bg { position: absolute; inset: 0; background: var(--paper); }
+.case-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.case-bar { position: sticky; top: 0; z-index: 3; padding-top: env(safe-area-inset-top, 0px); background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.case-bar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; }
+.ghost-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-weight: 600; font-size: .88rem; transition: background .25s, color .25s; }
+.ghost-btn:hover { background: var(--ink); color: var(--paper); }
+.case-count { font: 500 .8rem/1 var(--f-mono); letter-spacing: .1em; color: var(--muted); }
+.x-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 1.3rem; line-height: 1; transition: transform .4s var(--out), background .25s, color .25s; }
+.x-btn:hover { transform: rotate(90deg); background: var(--accent); color: var(--accent-ink); }
+.case-inner { display: grid; gap: clamp(32px, 5vw, 56px); padding-block: clamp(28px, 5vw, 56px) 80px; }
+.case-head { display: grid; gap: 14px; }
+.case-head h2 { font-size: clamp(2.8rem, 9vw, 7rem); line-height: .92; letter-spacing: -.05em; }
+.case-head .tag { font: 600 clamp(1.1rem, 2vw, 1.4rem)/1.3 var(--f-display); color: var(--accent); }
+.case-img { border-radius: 20px; overflow: hidden; transform-origin: 0 0; box-shadow: var(--shadow); border: 1px solid var(--line); background: var(--card); }
+.case-img img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.case-facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-block: 1px solid var(--line); }
+.case-facts div { padding: 18px 18px 18px 0; display: grid; gap: 4px; }
+.case-facts div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+.case-facts dt { font: 500 .72rem/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.case-facts dd { margin: 0; font-weight: 600; }
+.case-body { display: grid; gap: clamp(40px, 6vw, 72px); }
+.cs-row { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+.cs-row > h3 { font-size: 1.5rem; }
+.cs-row > div { display: grid; gap: 16px; min-width: 0; }
+.cs-row p { font-size: 1.08rem; max-width: 40em; }
+.cs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cs-box { padding: 26px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); display: grid; gap: 12px; align-content: start; }
+.cs-box.goal { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.cs-box.goal .label { color: var(--butter); }
+.cs-box p { font-size: 1.05rem; }
+.cs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cs-list li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 1.02rem; }
+.cs-list li::before { content: "✦"; color: var(--accent); }
+.cs-feat { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.cs-feat li { padding: 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-weight: 500; display: grid; gap: 8px; transition: transform .3s var(--out), border-color .3s; }
+.cs-feat li:hover { transform: translateY(-3px); border-color: var(--accent); }
+.cs-feat li::before { content: "✓"; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.swatches { display: flex; flex-wrap: wrap; gap: 14px; }
+.sw { display: grid; gap: 6px; font: 500 .74rem/1 var(--f-mono); color: var(--muted); }
+.sw i { width: 72px; height: 72px; border-radius: 16px; border: 1px solid var(--line); transition: transform .35s var(--out); }
+.sw:hover i { transform: translateY(-4px) rotate(-4deg); }
+.outcome { padding: clamp(28px, 4vw, 44px); border-radius: 24px; background: var(--butter); color: var(--butter-ink); display: grid; gap: 14px; }
+.outcome .label { color: inherit; opacity: .7; }
+.outcome p { font: 600 clamp(1.3rem, 2.6vw, 1.9rem)/1.25 var(--f-display); letter-spacing: -.01em; max-width: 30em; }
+.case-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.next { display: grid; gap: 10px; text-align: left; width: 100%; padding: clamp(28px, 4vw, 44px); border-radius: 24px; border: 1.5px solid var(--ink); background: var(--card); cursor: pointer; transition: background .35s, color .35s; }
+.next .label { color: var(--muted); }
+.next b { font: 700 clamp(2rem, 6vw, 4.4rem)/1 var(--f-display); letter-spacing: -.04em; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.next b span { transition: transform .4s var(--out); }
+.next:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.next:hover .label { color: inherit; }
+.next:hover b span { transform: translateX(10px) rotate(-45deg); }
+.note { font-size: .9rem; color: var(--muted); }
+
+/* Responsive */
+@media (max-width: 980px) {
+  .hero-grid, .about-grid, .tool-layout { grid-template-columns: 1fr; }
+  .stage { max-width: 600px; }
+  .project { grid-template-columns: 1fr; }
+  .project:nth-child(even) .pimg { order: 0; }
+  .steps { grid-template-columns: 1fr 1fr; row-gap: 40px; padding-top: 0; }
+  .steps::before, .steps .fill, .steps li::before { display: none; }
+  .cs-row { grid-template-columns: 1fr; gap: 14px; }
+}
+@media (max-width: 760px) {
+  .nav ul { display: none; }
+  .head { grid-template-columns: 1fr; }
+  .skills-grid { grid-template-columns: 1fr; }
+  .beliefs, .cs-two { grid-template-columns: 1fr; }
+  .case-facts { grid-template-columns: 1fr 1fr; }
+  .case-facts div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .case-facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .toybox { height: 380px; }
+  .name .row + .row { padding-left: 0; }
+}
+@media (max-width: 520px) {
+  .steps { grid-template-columns: 1fr; }
+  .brand b { display: none; }
+  .tool-chip { font-size: .9rem; }
+  .face { min-height: 380px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .stack { transform: none; }
+  .flip-inner { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor" aria-hidden="true"><div class="ring"><span id="cursorLabel">Open</span></div></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Bhumika Sharma, back to top"><span class="mark">BS</span><b>Bhumika Sharma</b></a>
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#tools">Tools</a></li>
+    </ul>
+    <a class="btn solid" href="#contact" data-magnetic>Say hello</a>
+  </div>
+  <div id="progress"></div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top intro" style="--d:0">
+        <span class="status"><i></i>Open to UI/UX design roles</span>
+        <span class="role">UI/UX Designer · Websites &amp; landing pages</span>
+      </div>
+      <h1 class="name" id="name" aria-label="Bhumika Sharma">
+        <span class="row" aria-hidden="true">Bhumika</span>
+        <span class="row" aria-hidden="true">Sharma<span class="dot">.</span></span>
+      </h1>
+      <div class="hero-grid">
+        <div>
+          <p class="lede intro" style="--d:100">I design websites that <em>refuse to blend in</em>, and still feel easy to use.</p>
+          <p class="sub intro" style="--d:200">I help brands that sell through Instagram and WhatsApp get pages that build trust, explain clearly and turn visitors into customers.</p>
+          <div class="ctas intro" style="--d:300">
+            <a class="btn solid" href="#work" data-magnetic>See my work <span class="arr">→</span></a>
+            <a class="btn line" href="#about" data-magnetic>About me</a>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stack" id="stack">
+            <button type="button" class="shot s1" data-open="flowmind" data-cursor="Open" aria-label="Open FlowMind case study"><div class="bar"><i></i><i></i><i></i></div><img src="img/flowmind.jpg" alt=""></button>
+            <button type="button" class="shot s2" data-open="lumera" data-cursor="Open" aria-label="Open Luméra Skincare case study"><div class="bar"><i></i><i></i><i></i></div><img src="img/lumera.jpg" alt=""></button>
+            <button type="button" class="shot s3" data-open="elevatefit" data-cursor="Open" aria-label="Open ElevateFit case study"><div class="bar"><i></i><i></i><i></i></div><img src="img/elevatefit.jpg" alt=""></button>
+          </div>
+          <p class="hint intro" style="--d:500">Click a screen to open the project</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ribbons" aria-hidden="true">
+    <div class="ribbon"><div class="track"><span>User research</span><span>Wireframes</span><span>UI design</span><span>Landing pages</span><span>Prototyping</span><span>Design systems</span><span>Responsive web</span></div><div class="track"><span>User research</span><span>Wireframes</span><span>UI design</span><span>Landing pages</span><span>Prototyping</span><span>Design systems</span><span>Responsive web</span></div></div>
+    <div class="ribbon two"><div class="track"><span>Figma</span><span>Conversion-first layouts</span><span>Mobile first</span><span>E-commerce</span><span>Design to live site</span><span>Typography</span></div><div class="track"><span>Figma</span><span>Conversion-first layouts</span><span>Mobile first</span><span>E-commerce</span><span>Design to live site</span><span>Typography</span></div></div>
+  </div>
+
+  <!-- WORK -->
+  <section class="block" id="work">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><span class="label">Selected work</span><h2>Websites I've designed</h2></div>
+        <p class="side">Click any project to open the full case study.</p>
+      </div>
+      <div class="projects">
+        <article class="project" data-reveal data-open="lumera" data-cursor="Open" tabindex="0" role="button" aria-label="Open Luméra Skincare case study">
+          <div class="pimg"><img src="img/lumera.jpg" alt="Luméra Skincare website hero with product jars" loading="lazy"></div>
+          <div class="pbody">
+            <div class="pmeta"><span>E-commerce / Landing website</span><span>2026</span></div>
+            <h3>Luméra Skincare</h3>
+            <span class="live-tag"><i></i>Live website</span>
+            <p class="tagline">Clean skin. Clear ingredients. Simple buying.</p>
+            <p class="desc">A calm, minimal store for a D2C skincare brand, built to stop customers from having to buy through WhatsApp messages.</p>
+            <span class="open-pill">Open case study <b>+</b></span>
+          </div>
+        </article>
+        <article class="project" data-reveal data-open="elevatefit" data-cursor="Open" tabindex="0" role="button" aria-label="Open ElevateFit case study">
+          <div class="pimg"><img src="img/elevatefit.jpg" alt="ElevateFit landing page hero: Build Muscle. Burn Fat. Stay Consistent." loading="lazy"></div>
+          <div class="pbody">
+            <div class="pmeta"><span>Landing page</span><span>2026</span></div>
+            <h3>ElevateFit</h3>
+            <span class="live-tag"><i></i>Live website</span>
+            <p class="tagline">Build muscle. Lose fat. Stay consistent.</p>
+            <p class="desc">A high-contrast landing page for an online fitness coach, structured to turn Instagram followers into program sign-ups.</p>
+            <span class="open-pill">Open case study <b>+</b></span>
+          </div>
+        </article>
+        <article class="project" data-reveal data-open="flowmind" data-cursor="Open" tabindex="0" role="button" aria-label="Open FlowMind case study">
+          <div class="pimg"><img src="img/flowmind.jpg" alt="FlowMind landing page hero: Your AI assistant that actually understands how you work" loading="lazy"></div>
+          <div class="pbody">
+            <div class="pmeta"><span>SaaS landing page</span><span>2026</span></div>
+            <h3>FlowMind</h3>
+            <p class="tagline">An AI assistant that understands how you work.</p>
+            <p class="desc">A focused waitlist page for an AI productivity tool for freelancers and creators, with one clear action.</p>
+            <span class="open-pill">Open case study <b>+</b></span>
+          </div>
+        </article>
+      </div>
+      <div class="head more-head" data-reveal>
+        <div><span class="label">More work</span><h2>App &amp; product design</h2></div>
+        <p class="side">Full case studies live on Behance. Each card opens the project there.</p>
+      </div>
+      <div class="bgrid">
+        <a class="bcard" href="https://www.behance.net/gallery/201625203/Designing-fintech-app-experience-for-4M-users" target="_blank" rel="noopener" data-reveal>
+          <div class="bimg"><img src="img/behance-fintech.jpg" alt="Fintech app experience for 4M users cover" loading="lazy"></div>
+          <div class="bbody"><span>Mobile app · Fintech</span><h3>Fintech app experience for 4M users</h3><b>View on Behance ↗</b></div>
+        </a>
+        <a class="bcard" href="https://www.behance.net/gallery/232896899/Redesigning-LMS-Platform-for-Teachers-and-Learners" target="_blank" rel="noopener" data-reveal>
+          <div class="bimg"><img src="img/behance-lms.jpg" alt="LMS platform for teachers and learners cover" loading="lazy"></div>
+          <div class="bbody"><span>Web app redesign · EdTech</span><h3>LMS platform for teachers and learners</h3><b>View on Behance ↗</b></div>
+        </a>
+        <a class="bcard" href="https://www.behance.net/gallery/222784561/Rewind-The-Social-Media-Time-Machine" target="_blank" rel="noopener" data-reveal>
+          <div class="bimg"><img src="img/behance-rewind.jpg" alt="Rewind: the social media time machine cover" loading="lazy"></div>
+          <div class="bbody"><span>App concept · Social</span><h3>Rewind: the social media time machine</h3><b>View on Behance ↗</b></div>
+        </a>
+        <a class="bcard" href="https://www.behance.net/gallery/218529059/Travel-App-Redesign" target="_blank" rel="noopener" data-reveal>
+          <div class="bimg"><img src="img/behance-travel.jpg" alt="Travel app redesign cover" loading="lazy"></div>
+          <div class="bbody"><span>Mobile app redesign · Travel</span><h3>Travel app redesign</h3><b>View on Behance ↗</b></div>
+        </a>
+        <a class="bcard" href="https://www.behance.net/gallery/220882171/Cake-ordering-platform" target="_blank" rel="noopener" data-reveal>
+          <div class="bimg"><img src="img/behance-cake.jpg" alt="Cake ordering platform cover" loading="lazy"></div>
+          <div class="bbody"><span>E-commerce · Food</span><h3>Cake ordering platform</h3><b>View on Behance ↗</b></div>
+        </a>
+        <a class="bcard" href="https://www.behance.net/gallery/190504911/Designing-a-Fun-and-Engaging-Fitness-Tracking-Solution" target="_blank" rel="noopener" data-reveal>
+          <div class="bimg"><img src="img/behance-fitness.jpg" alt="Fun, engaging fitness tracking cover" loading="lazy"></div>
+          <div class="bbody"><span>Mobile app · Health</span><h3>Fun, engaging fitness tracking</h3><b>View on Behance ↗</b></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="block about" id="about">
+    <div class="wrap about-grid">
+      <div class="flip" id="idcard" data-reveal data-cursor="Flip" tabindex="0" role="button" aria-pressed="false" aria-label="Designer card. Activate to flip it over.">
+        <div class="flip-inner">
+          <div class="face front">
+            <div class="top"><span>Designer card</span><span>No. 001</span></div>
+            <div class="big">BS</div>
+            <div class="bottom"><b>Bhumika<br>Sharma</b><span class="turn">Tap to flip ↻</span></div>
+          </div>
+          <div class="face back">
+            <div class="top"><span class="label">Quick facts</span><span>↻</span></div>
+            <dl>
+              <div><dt>Role</dt><dd>UI/UX designer</dd></div>
+              <div><dt>Focus</dt><dd>Websites &amp; landing pages</dd></div>
+              <div><dt>Approach</dt><dd>Research first, mobile first</dd></div>
+              <div><dt>Main tool</dt><dd>Figma, then a live build</dd></div>
+              <div><dt>Currently</dt><dd>Open to UI/UX roles</dd></div>
+              <div><dt>Ask me about</dt><dd>Turning DMs into a checkout</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="about-copy" data-reveal style="--d:120">
+        <span class="label">About me</span>
+        <h2>Bold by nature, refined by craft.</h2>
+        <p>I'm a UI/UX designer who works almost entirely on the web. I like the moment a confusing sales process becomes one clear page: the visitor knows what's on offer, why to trust it and what to do next.</p>
+        <p class="muted">Most of my projects are small brands that grew on Instagram and WhatsApp and now need a proper home online. I research the audience, structure the page around their doubts, design every breakpoint and then take it live, so the design that gets approved is the design that ships.</p>
+        <ul class="beliefs">
+          <li><b>Every section earns its place</b>If a block doesn't build trust or move someone forward, it goes.</li>
+          <li><b>Mobile is the main screen</b>Most visitors arrive from Instagram, so I design for the phone first.</li>
+          <li><b>Proof beats promises</b>Reviews, results and real ingredients go high on the page.</li>
+          <li><b>Personality with purpose</b>Bold type and colour, used to guide the eye rather than decorate.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="block" id="skills">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><span class="label">Skills</span><h2>What I bring to a project</h2></div>
+        <p class="side">Highlighted skills are the ones I use on every website I design.</p>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-col" data-reveal>
+          <span class="num">UX</span><h3>Think</h3>
+          <p class="sum">Understanding people and shaping the page around what they need to decide.</p>
+          <ul class="chips"><li class="key">User research</li><li class="key">Information architecture</li><li>Personas</li><li class="key">User flows</li><li>Wireframing</li><li>Competitor analysis</li><li>Usability heuristics</li></ul>
+        </div>
+        <div class="skill-col" data-reveal style="--d:120">
+          <span class="num">UI</span><h3>Craft</h3>
+          <p class="sum">Turning structure into a clear, on-brand interface that works on every screen.</p>
+          <ul class="chips"><li class="key">Visual design</li><li class="key">Typography</li><li class="key">Responsive layouts</li><li>Colour &amp; brand direction</li><li>Design systems</li><li>Components &amp; variants</li><li>Micro-interactions</li></ul>
+        </div>
+        <div class="skill-col" data-reveal style="--d:240">
+          <span class="num">Web</span><h3>Ship</h3>
+          <p class="sum">Making pages that sell, and getting them live without losing the design.</p>
+          <ul class="chips"><li class="key">Landing page design</li><li class="key">Conversion-focused layouts</li><li>E-commerce flows</li><li>Interactive prototypes</li><li>Developer handoff</li><li>No-code &amp; AI-assisted builds</li><li>UX copywriting</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="block tools" id="tools">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><span class="label">Tools I use</span><h2>My toolbox. Go ahead, throw things.</h2></div>
+        <p class="side">Drag and fling the tools around. Click one to see what I use it for.</p>
+      </div>
+      <div class="tool-layout">
+        <div class="toybox" id="toybox">
+          <button type="button" class="tool-chip" data-tool="figma"><i>Fi</i>Figma</button>
+          <button type="button" class="tool-chip t2" data-tool="figjam"><i>Fj</i>FigJam</button>
+          <button type="button" class="tool-chip t3" data-tool="lovable"><i>Lv</i>Lovable</button>
+          <button type="button" class="tool-chip" data-tool="framer"><i>Fr</i>Framer</button>
+          <button type="button" class="tool-chip t2" data-tool="photoshop"><i>Ps</i>Photoshop</button>
+          <button type="button" class="tool-chip t3" data-tool="illustrator"><i>Ai</i>Illustrator</button>
+          <button type="button" class="tool-chip" data-tool="notion"><i>No</i>Notion</button>
+          <button type="button" class="tool-chip t2" data-tool="ai"><i>AI</i>ChatGPT &amp; Claude</button>
+        </div>
+        <aside class="tool-panel" aria-live="polite">
+          <span class="label">Selected tool</span>
+          <div class="tp-body" id="toolBody">
+            <div class="tp-mono" id="tpMono">Fi</div>
+            <h3 id="tpName">Figma</h3>
+            <p id="tpDesc">My main design tool. Wireframes, UI, components, auto layout and clickable prototypes all live here.</p>
+          </div>
+          <div class="spacer"></div>
+          <p class="tp-hint">Tip: grab a tool and throw it at the others.</p>
+          <button type="button" class="btn" id="shake">Shake the box ⤨</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="block" id="process">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div><span class="label">How I work</span><h2>Four steps, every project</h2></div>
+        <p class="side">The same order every time, so nothing important gets skipped.</p>
+      </div>
+      <ol class="steps" id="steps">
+        <span class="fill" aria-hidden="true"></span>
+        <li><span class="n">Step 01</span><h3>Discover</h3><p>Learn the brand, its goals and its audience. Find out where customers drop off today.</p></li>
+        <li><span class="n">Step 02</span><h3>Define</h3><p>Shape the strategy, page structure and visual direction before any pixels.</p></li>
+        <li><span class="n">Step 03</span><h3>Design</h3><p>Design every screen and breakpoint, then prototype the key flows.</p></li>
+        <li><span class="n">Step 04</span><h3>Deliver</h3><p>Hand off or build the site, test it on real devices and launch it.</p></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<section class="contact" id="contact">
+  <div class="orb" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="label">Let's talk</span>
+    <h2>Have a role or a website in mind? Let's talk.</h2>
+    <p>I'm open to UI/UX design roles and selected collaborations. Message me on LinkedIn or send an email.</p>
+    <div class="ctas">
+      <a class="btn solid" href="https://www.linkedin.com/in/sharma-bhumika/" target="_blank" rel="noopener" data-magnetic>Message me on LinkedIn <span class="arr">→</span></a>
+      <a class="btn line" href="mailto:bhumika10699@gmail.com" data-magnetic>bhumika10699@gmail.com</a>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Bhumika Sharma · UI/UX Designer</span>
+    <nav><a href="https://www.behance.net/bhumikasharma1999" target="_blank" rel="noopener">Behance</a><a href="https://www.linkedin.com/in/sharma-bhumika/" target="_blank" rel="noopener">LinkedIn</a><a href="#top">Back to top ↑</a></nav>
+  </div>
+</footer>
+
+<!-- Case study overlay -->
+<div class="case" id="case" hidden role="dialog" aria-modal="true" aria-labelledby="caseTitle">
+  <div class="case-bg" id="caseBg"></div>
+  <div class="case-scroll" id="caseScroll">
+    <div class="case-bar" data-in>
+      <div class="wrap">
+        <button type="button" class="ghost-btn" id="caseBack">← All work</button>
+        <span class="case-count" id="caseCount">01 / 03</span>
+        <button type="button" class="x-btn" id="caseClose" aria-label="Close case study">×</button>
+      </div>
+    </div>
+    <div class="wrap case-inner">
+      <header class="case-head" data-in>
+        <span class="label" id="caseMeta"></span>
+        <h2 id="caseTitle"></h2>
+        <p class="tag" id="caseTag"></p>
+      </header>
+      <div class="case-img" id="caseImgWrap"><img id="caseImg" alt=""></div>
+      <dl class="case-facts" id="caseFacts" data-in></dl>
+      <div class="case-body" id="caseBody"></div>
+      <button type="button" class="next" id="caseNext" data-in><span class="label">Next project</span><b><em style="font-style:normal" id="caseNextTitle"></em><span>→</span></b></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* ---------- Name: split into letters that react to the cursor ---------- */
+  const nameEl = $('#name');
+  let li = 0;
+  $$('.row', nameEl).forEach(row => {
+    const nodes = [...row.childNodes];
+    row.textContent = '';
+    nodes.forEach(n => {
+      if (n.nodeType === 3) {
+        [...n.textContent].forEach(c => { const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', li++); s.textContent = c; row.appendChild(s); });
+      } else { n.classList.add('ch'); n.style.setProperty('--i', li++); row.appendChild(n); }
+    });
+  });
+  const letters = $$('.ch', nameEl);
+  const hero = $('.hero');
+  if (fine && !reduce) {
+    let centers = [];
+    const measure = () => { centers = letters.map(l => { const r = l.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); };
+    hero.addEventListener('pointerenter', measure);
+    hero.addEventListener('pointermove', e => {
+      if (!centers.length) measure();
+      letters.forEach((l, i) => {
+        const d = Math.hypot(e.clientX - centers[i][0], e.clientY - centers[i][1]);
+        const t = clamp(1 - d / 240, 0, 1);
+        l.style.fontWeight = Math.round(600 + 200 * t);
+        l.style.translate = `0 ${(-t * 10).toFixed(1)}px`;
+        l.style.color = t > .55 ? 'var(--accent)' : '';
+      });
+    });
+    hero.addEventListener('pointerleave', () => letters.forEach(l => { l.style.fontWeight = ''; l.style.translate = ''; l.style.color = ''; }));
+    addEventListener('scroll', () => { centers = []; }, { passive: true });
+    addEventListener('resize', () => { centers = []; });
+
+    /* 3D screen stack follows the pointer */
+    const stack = $('#stack');
+    hero.addEventListener('pointermove', e => {
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      stack.style.setProperty('--sx', (8 - y * 16).toFixed(2) + 'deg');
+      stack.style.setProperty('--sy', (-14 + x * 26).toFixed(2) + 'deg');
+    });
+    hero.addEventListener('pointerleave', () => { stack.style.removeProperty('--sx'); stack.style.removeProperty('--sy'); });
+  }
+
+  /* ---------- Custom cursor ---------- */
+  if (fine) {
+    const c = $('#cursor'), lab = $('#cursorLabel');
+    let x = -100, y = -100, cx = x, cy = y;
+    addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; c.classList.add('show'); }, { passive: true });
+    document.addEventListener('pointerleave', () => c.classList.remove('show'));
+    const k = reduce ? 1 : .22;
+    (function loop() { cx += (x - cx) * k; cy += (y - cy) * k; c.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(loop); })();
+    document.addEventListener('pointerover', e => {
+      const t = e.target.closest('[data-cursor]');
+      if (t) { lab.textContent = t.dataset.cursor; c.classList.add('big'); c.classList.remove('link'); }
+      else if (e.target.closest('a, button, [role="button"]')) { c.classList.remove('big'); c.classList.add('link'); }
+      else c.classList.remove('big', 'link');
+    });
+  }
+
+  /* ---------- Magnetic buttons ---------- */
+  if (fine && !reduce) $$('[data-magnetic]').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.translate = `${((e.clientX - r.left - r.width / 2) * .25).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * .35).toFixed(1)}px`; });
+    b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+  });
+
+  /* ---------- 3D tilt on cards ---------- */
+  function tilt(el, max) {
+    if (!fine || reduce) return;
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--rx', ((.5 - y) * max).toFixed(2) + 'deg');
+      el.style.setProperty('--ry', ((x - .5) * max).toFixed(2) + 'deg');
+      el.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+      el.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+      el.classList.add('tilting');
+    });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); el.classList.remove('tilting'); });
+  }
+  $$('.project').forEach(p => tilt(p, 6));
+  $$('.skill-col').forEach(p => tilt(p, 8));
+
+  /* ---------- Reveal on scroll (only for things below the first screen) ---------- */
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('pre'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    $$('[data-reveal]').forEach(el => { if (el.getBoundingClientRect().top > innerHeight * .92) { el.classList.add('pre'); io.observe(el); } });
+  }
+
+  /* ---------- Scroll progress + process line ---------- */
+  const bar = $('#progress'), steps = $('#steps'), stepEls = $$('#steps li');
+  function onScroll() {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${h > 0 ? (scrollY / h).toFixed(4) : 0})`;
+    const r = steps.getBoundingClientRect();
+    const p = clamp((innerHeight * .85 - r.top) / (innerHeight * .6), 0, 1);
+    steps.style.setProperty('--p', p.toFixed(3));
+    stepEls.forEach((s, i) => s.classList.toggle('on', p >= i / stepEls.length + .02));
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* ---------- Flip card ---------- */
+  const card = $('#idcard');
+  const flip = () => { card.classList.toggle('on'); card.setAttribute('aria-pressed', card.classList.contains('on')); };
+  card.addEventListener('click', flip);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+
+  /* ---------- Case studies ---------- */
+  const P = {
+    lumera: {
+      title: 'Luméra Skincare', type: 'E-commerce / Landing website', year: '2026', industry: 'D2C Skincare', role: 'UI/UX Designer',
+      tagline: 'Clean skin. Clear ingredients. Simple buying.',
+      alt: 'Luméra Skincare website hero: Radiance, Refined',
+      overview: 'Luméra is a modern skincare brand focused on clean, effective and minimal skincare. The goal was a website that builds trust, highlights ingredients and makes buying simple.',
+      problem: 'Luméra sold through Instagram and WhatsApp. Customers couldn’t browse products easily, understand ingredients or decide quickly without several back-and-forth messages.',
+      goal: 'A clean, minimal, high-converting website that builds trust through ingredient transparency, makes browsing easy and reduces the need for DMs.',
+      audience: ['Women aged 20–40', 'Skincare & self-care enthusiasts', 'Clean & aesthetic brand lovers', 'Instagram-first shoppers'],
+      strategy: ['A calm, minimal aesthetic that matches the brand', 'Ingredient transparency placed first to build trust', '“Shop by Concern” to simplify product discovery', 'Clear purchase and WhatsApp CTAs to reduce DM dependency', 'Customer reviews to establish credibility'],
+      features: ['“Shop by Concern”: Acne, Dryness, Glow', 'Ingredient-focused product sections', 'Clean product cards with key benefits', 'Customer testimonials', 'Clear CTA for purchase or WhatsApp'],
+      visual: 'A calm, earthy palette with soft tones that reflects the brand’s clean, natural ethos. Minimal layouts, generous whitespace and elegant serif type give a premium yet approachable feel.',
+      palette: ['#3F6B55', '#F7F4EF', '#D9CFC1', '#2B2A28'],
+      outcome: 'Luméra now reads as a trustworthy, modern skincare brand, and customers can explore, trust and buy without friction.',
+      link: 'https://atrangistudio.lovable.app/work/lumera-skincare', linkLabel: 'View live site'
+    },
+    elevatefit: {
+      title: 'ElevateFit', type: 'Landing page', year: '2026', industry: 'Online fitness coaching', role: 'UI/UX Design',
+      tagline: 'Build muscle. Lose fat. Stay consistent.',
+      alt: 'ElevateFit landing page hero: Build Muscle. Burn Fat. Stay Consistent.',
+      overview: 'ElevateFit is an online coaching brand helping people build muscle, lose fat and stay consistent through structured training and nutrition plans. The brief: a landing page that builds trust, shows transformations and drives sign-ups.',
+      problem: 'Like many coaches, ElevateFit sold programs through Instagram DMs. Inquiries were unstructured, trust was low and conversions were missed because people lacked clarity and proof.',
+      goal: 'A focused landing page that explains the coaching value, builds trust through results and simplifies enrollment. Main metric: more consultation bookings and program sign-ups.',
+      audience: ['Men & women, 18–35', 'Fat loss or muscle gain seekers', 'Instagram-first audience', 'Beginners needing accountability'],
+      strategy: ['A conversion-first flow: Problem → Solution → Proof → Offer → CTA', 'A strong hero headline to grab attention', 'Transformation photos placed early for trust', 'A clear breakdown of program benefits', 'A simple 4-step “How It Works”', 'Repeated calls to action to reduce hesitation'],
+      features: ['Bold, transformation-focused hero', 'Before & after visual proof', 'Structured program breakdown', '“How It Works” section', 'Clear pricing', 'Repeated CTA placements', 'Mobile-optimised layout'],
+      visual: 'A strong, high-contrast palette that signals strength and energy. Large type for impact, structured spacing for flow and minimal distractions, so the eye always lands on results.',
+      palette: ['#1E1E1E', '#C8E63C', '#FFFFFF', '#8A8A8A'],
+      outcome: 'ElevateFit now comes across as a professional, results-driven coaching brand that guides visitors smoothly from awareness to sign-up.',
+      link: 'https://atrangistudio.lovable.app/work/elevatefit', linkLabel: 'View live site'
+    },
+    flowmind: {
+      title: 'FlowMind', type: 'SaaS landing page', year: '2026', industry: 'AI / Productivity SaaS', role: 'UI/UX Design',
+      tagline: 'An AI assistant that understands how you work.',
+      alt: 'FlowMind landing page hero: Your AI assistant that actually understands how you work',
+      overview: 'FlowMind is an AI productivity assistant for freelancers and creators. It learns your goals, adapts to your energy and prioritises what matters. The page had one job: get early users onto the waitlist.',
+      problem: 'Freelancers juggle tools that add structure without intelligence. A generic SaaS page would get lost, so the page had to name that frustration quickly and make the product feel personal.',
+      goal: 'A focused, trustworthy waitlist page that explains the promise in one sentence and makes joining feel risk-free.',
+      audience: ['Freelancers', 'Content creators', 'Solo founders', 'People prone to burnout'],
+      strategy: ['Lead with one clear promise in the headline', 'Name the problem early: freelancing is freedom, productivity is a nightmare', 'One primary action, repeated: Join the waitlist', 'Remove risk with “Free early access · No credit card required”'],
+      features: ['AI-powered positioning badge', 'Two-tone headline that highlights the key promise', 'Primary and secondary CTA pair', 'Problem section', '“How it works” walkthrough', 'Testimonials'],
+      visual: 'A deep navy, dark-mode interface with an electric-blue accent that feels calm, focused and techy. Heavy display type does the talking, and generous spacing keeps the page quiet.',
+      palette: ['#0F1420', '#3B7BE8', '#E6E9EF', '#8A93A6'],
+      outcome: 'A clean waitlist page that explains FlowMind in seconds and points every section at one action.',
+      link: '', linkLabel: ''
+    }
+  };
+  const order = ['lumera', 'elevatefit', 'flowmind'];
+  const caseEl = $('#case'), bg = $('#caseBg'), scroller = $('#caseScroll'), imgWrap = $('#caseImgWrap'), cImg = $('#caseImg');
+  let current = null, sourceEl = null, lastFocus = null, busy = false;
+  const EASE = 'cubic-bezier(.7,0,.2,1)', OUT = 'cubic-bezier(.2,.8,.2,1)';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function render(id) {
+    const p = P[id]; current = id;
+    const idx = order.indexOf(id);
+    $('#caseCount').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(order.length).padStart(2, '0')}`;
+    $('#caseMeta').textContent = `${p.type} · ${p.year}`;
+    $('#caseTitle').textContent = p.title;
+    $('#caseTag').textContent = p.tagline;
+    cImg.src = $(`.project[data-open="${id}"] img`).src; cImg.alt = p.alt;
+    $('#caseFacts').innerHTML = [['Industry', p.industry], ['Role', p.role], ['Type', p.type], ['Year', p.year]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+    $('#caseBody').innerHTML = `
+      <section class="cs-row" data-in><h3>Overview</h3><div><p>${esc(p.overview)}</p></div></section>
+      <div class="cs-two" data-in>
+        <section class="cs-box"><span class="label">The problem</span><p>${esc(p.problem)}</p></section>
+        <section class="cs-box goal"><span class="label">The goal</span><p>${esc(p.goal)}</p></section>
+      </div>
+      <section class="cs-row" data-in><h3>Who it's for</h3><div><ul class="chips">${p.audience.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div></section>
+      <section class="cs-row" data-in><h3>Strategy &amp; approach</h3><div><ul class="cs-list">${p.strategy.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div></section>
+      <section class="cs-row" data-in><h3>Key features</h3><div><ul class="cs-feat">${p.features.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div></section>
+      <section class="cs-row" data-in><h3>Visual direction</h3><div><p>${esc(p.visual)}</p><div class="swatches">${p.palette.map(c => `<div class="sw"><i style="background:${c}"></i>${c}</div>`).join('')}</div></div></section>
+      <section class="outcome" data-in><span class="label">Final outcome</span><p>${esc(p.outcome)}</p></section>
+      ${p.link ? `<div class="case-links" data-in><a class="btn line" href="${p.link}" target="_blank" rel="noopener">${esc(p.linkLabel)} ↗</a></div>` : ''}`;
+    const next = order[(idx + 1) % order.length];
+    $('#caseNext').dataset.next = next;
+    $('#caseNextTitle').textContent = P[next].title;
+  }
+  const flipT = (s, t) => `translate(${(s.left - t.left).toFixed(1)}px, ${(s.top - t.top).toFixed(1)}px) scale(${(s.width / t.width).toFixed(4)}, ${(s.height / t.height).toFixed(4)})`;
+  const cancelAll = els => els.forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  const inEls = () => $$('[data-in]', caseEl);
+  const setHash = h => { try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) {} };
+
+  function openCase(id, src) {
+    if (busy || !P[id] || !caseEl.hidden) return;
+    busy = true; lastFocus = document.activeElement;
+    sourceEl = src || $(`.project[data-open="${id}"] .pimg`);
+    render(id);
+    caseEl.hidden = false; scroller.scrollTop = 0;
+    document.documentElement.classList.add('locked');
+    const done = () => { busy = false; $('#caseClose').focus({ preventScroll: true }); setHash(id); };
+    cancelAll([bg, imgWrap, ...inEls()]);
+    if (reduce || !caseEl.animate) { done(); return; }
+    const s = sourceEl.getBoundingClientRect(), t = imgWrap.getBoundingClientRect();
+    const cx = s.left + s.width / 2, cy = s.top + s.height / 2;
+    sourceEl.style.visibility = 'hidden';
+    bg.animate({ clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(150vmax at ${cx}px ${cy}px)`] }, { duration: 850, easing: EASE });
+    imgWrap.animate({ transform: [flipT(s, t), 'none'] }, { duration: 850, easing: EASE });
+    inEls().forEach((el, i) => el.animate({ opacity: [0, 1], transform: ['translateY(34px)', 'none'] }, { duration: 700, delay: 380 + i * 70, easing: OUT, fill: 'backwards' }));
+    setTimeout(done, 860);
+  }
+
+  function closeCase() {
+    if (busy || caseEl.hidden) return;
+    busy = true;
+    const finish = () => {
+      caseEl.hidden = true;
+      document.documentElement.classList.remove('locked');
+      if (sourceEl) sourceEl.style.visibility = '';
+      cancelAll([bg, imgWrap, ...inEls()]);
+      busy = false; setHash('');
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    };
+    if (reduce || !caseEl.animate) { finish(); return; }
+    const src = sourceEl && document.contains(sourceEl) ? sourceEl : $(`.project[data-open="${current}"] .pimg`);
+    const s = src.getBoundingClientRect(), t = imgWrap.getBoundingClientRect();
+    const cx = s.left + s.width / 2, cy = s.top + s.height / 2;
+    inEls().forEach(el => el.animate({ opacity: [1, 0] }, { duration: 220, fill: 'forwards' }));
+    const imgVisible = t.bottom > 0 && t.top < innerHeight;
+    if (imgVisible) imgWrap.animate({ transform: ['none', flipT(s, t)] }, { duration: 700, easing: EASE, fill: 'forwards' });
+    else { imgWrap.animate({ opacity: [1, 0] }, { duration: 200, fill: 'forwards' }); if (sourceEl) sourceEl.style.visibility = ''; }
+    bg.animate({ clipPath: [`circle(150vmax at ${cx}px ${cy}px)`, `circle(0px at ${cx}px ${cy}px)`] }, { duration: 700, easing: EASE, fill: 'forwards' });
+    setTimeout(finish, 700);
+  }
+
+  function goNext() {
+    if (busy) return; busy = true;
+    const id = $('#caseNext').dataset.next;
+    const outs = [imgWrap, ...inEls().filter(el => !el.classList.contains('case-bar'))];
+    if (!reduce) outs.forEach(el => el.animate({ opacity: [1, 0], transform: ['none', 'translateY(-24px)'] }, { duration: 300, easing: 'ease-in', fill: 'forwards' }));
+    setTimeout(() => {
+      if (sourceEl) sourceEl.style.visibility = '';
+      sourceEl = $(`.project[data-open="${id}"] .pimg`);
+      sourceEl.style.visibility = 'hidden';
+      render(id); scroller.scrollTop = 0;
+      const ins = [imgWrap, ...inEls().filter(el => !el.classList.contains('case-bar'))];
+      cancelAll(ins);
+      if (!reduce) ins.forEach((el, i) => el.animate({ opacity: [0, 1], transform: ['translateY(34px)', 'none'] }, { duration: 650, delay: i * 60, easing: OUT, fill: 'backwards' }));
+      busy = false; setHash(id);
+    }, reduce ? 0 : 310);
+  }
+
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-open]');
+    if (o && caseEl.hidden) { e.preventDefault(); openCase(o.dataset.open, o.classList.contains('project') ? $('.pimg', o) : o); }
+  });
+  $$('.project').forEach(p => p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCase(p.dataset.open, $('.pimg', p)); } }));
+  $('#caseClose').addEventListener('click', closeCase);
+  $('#caseBack').addEventListener('click', closeCase);
+  $('#caseNext').addEventListener('click', goNext);
+  addEventListener('keydown', e => {
+    if (caseEl.hidden) return;
+    if (e.key === 'Escape') closeCase();
+    if (e.key === 'Tab') {
+      const f = $$('button, a[href]', caseEl).filter(el => el.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  const startHash = location.hash.slice(1);
+  if (P[startHash]) setTimeout(() => openCase(startHash), 400);
+
+  /* ---------- Toolbox ---------- */
+  const TOOLS = {
+    figma: ['Fi', 'Figma', 'My main design tool. Wireframes, UI, components, auto layout and clickable prototypes all live here.'],
+    figjam: ['Fj', 'FigJam', 'Where projects start: user flows, sitemaps, competitor notes and sticky-note brainstorms.'],
+    lovable: ['Lv', 'Lovable', 'Turns my designs into real, working websites, so clients review the live version instead of static mockups.'],
+    framer: ['Fr', 'Framer', 'For prototypes that need real motion: scroll effects, hover states and page transitions.'],
+    photoshop: ['Ps', 'Photoshop', 'Cleaning up product shots, building device mockups and preparing images for the web.'],
+    illustrator: ['Ai', 'Illustrator', 'Icons, simple logos and vector shapes that stay sharp at any size.'],
+    notion: ['No', 'Notion', 'Project briefs, research notes and the first drafts of my case studies.'],
+    ai: ['AI', 'ChatGPT & Claude', 'Research, first drafts of UX copy and a quick second opinion on ideas.']
+  };
+  const box = $('#toybox'), chips = $$('.tool-chip', box), tBody = $('#toolBody');
+  function selectTool(id) {
+    const t = TOOLS[id]; if (!t) return;
+    chips.forEach(c => c.classList.toggle('sel', c.dataset.tool === id));
+    const apply = () => { $('#tpMono').textContent = t[0]; $('#tpName').textContent = t[1]; $('#tpDesc').textContent = t[2]; };
+    if (reduce || !tBody.animate) { apply(); return; }
+    tBody.animate({ opacity: [1, 0], transform: ['none', 'translateY(-10px)'] }, { duration: 160, fill: 'forwards' }).onfinish = () => {
+      apply(); cancelAll([tBody]);
+      tBody.animate({ opacity: [0, 1], transform: ['translateY(14px)', 'none'] }, { duration: 380, easing: OUT });
+    };
+  }
+  chips[0].classList.add('sel');
+
+  function startPhysics() {
+    const { Engine, Bodies, Body, Composite } = Matter;
+    const engine = Engine.create();
+    engine.gravity.y = 1.1;
+    const br = box.getBoundingClientRect();
+    const items = chips.map(el => { const r = el.getBoundingClientRect(); return { el, w: r.width, h: r.height, x: r.left - br.left + r.width / 2, y: r.top - br.top + r.height / 2 }; });
+    box.classList.add('live');
+    let W = box.clientWidth, H = box.clientHeight;
+    items.forEach(it => {
+      it.body = Bodies.rectangle(it.x, it.y, it.w, it.h, { chamfer: { radius: it.h / 2 - 1 }, restitution: .45, friction: .08, frictionAir: .012, density: .002 });
+      Body.setAngle(it.body, (Math.random() - .5) * .3);
+    });
+    const T = 200, wall = { isStatic: true };
+    const ground = Bodies.rectangle(W / 2, H + T / 2, W * 3, T, wall);
+    const ceil = Bodies.rectangle(W / 2, -T / 2, W * 3, T, wall);
+    const left = Bodies.rectangle(-T / 2, H / 2, T, H * 3, wall);
+    const right = Bodies.rectangle(W + T / 2, H / 2, T, H * 3, wall);
+    Composite.add(engine.world, [...items.map(i => i.body), ground, ceil, left, right]);
+
+    const place = () => items.forEach(it => { const p = it.body.position; it.el.style.transform = `translate(${(p.x - it.w / 2).toFixed(1)}px, ${(p.y - it.h / 2).toFixed(1)}px) rotate(${it.body.angle.toFixed(3)}rad)`; });
+    place();
+
+    let drag = null, running = false;
+    function tick() {
+      if (!running) return;
+      if (drag) {
+        const b = drag.it.body;
+        Body.setVelocity(b, { x: clamp((drag.tx - b.position.x) * .35, -40, 40), y: clamp((drag.ty - b.position.y) * .35, -40, 40) });
+        Body.setAngularVelocity(b, b.angularVelocity * .8);
+      }
+      Engine.update(engine, 1000 / 60);
+      place();
+      requestAnimationFrame(tick);
+    }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; requestAnimationFrame(tick); }
+      else if (!e.isIntersecting) running = false;
+    }).observe(box);
+
+    items.forEach(it => {
+      const el = it.el;
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        const b = box.getBoundingClientRect();
+        drag = { it, ox: e.clientX - b.left - it.body.position.x, oy: e.clientY - b.top - it.body.position.y, sx: e.clientX, sy: e.clientY, moved: false, tx: it.body.position.x, ty: it.body.position.y };
+        el.classList.add('grab');
+      });
+      el.addEventListener('pointermove', e => {
+        if (!drag || drag.it !== it) return;
+        const b = box.getBoundingClientRect();
+        drag.tx = clamp(e.clientX - b.left - drag.ox, it.w / 2, W - it.w / 2);
+        drag.ty = clamp(e.clientY - b.top - drag.oy, it.h / 2, H - it.h / 2);
+        if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
+      });
+      const up = () => {
+        if (!drag || drag.it !== it) return;
+        el.classList.remove('grab');
+        if (!drag.moved) { selectTool(el.dataset.tool); Body.setVelocity(it.body, { x: 0, y: -9 }); Body.setAngularVelocity(it.body, (Math.random() - .5) * .2); }
+        drag = null;
+      };
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('click', e => { if (e.detail === 0) { selectTool(el.dataset.tool); Body.setVelocity(it.body, { x: 0, y: -9 }); } });
+    });
+
+    $('#shake').addEventListener('click', () => items.forEach(it => {
+      Body.setVelocity(it.body, { x: (Math.random() - .5) * 30, y: -8 - Math.random() * 18 });
+      Body.setAngularVelocity(it.body, (Math.random() - .5) * .4);
+    }));
+
+    let rt;
+    addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        W = box.clientWidth; H = box.clientHeight;
+        Body.setPosition(ground, { x: W / 2, y: H + T / 2 });
+        Body.setPosition(ceil, { x: W / 2, y: -T / 2 });
+        Body.setPosition(right, { x: W + T / 2, y: H / 2 });
+        items.forEach(it => { const p = it.body.position; Body.setPosition(it.body, { x: clamp(p.x, it.w / 2, W - it.w / 2), y: clamp(p.y, it.h / 2, H - it.h / 2) }); });
+      }, 150);
+    });
+  }
+
+  if (window.Matter) {
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startPhysics).catch(() => {});
+  } else {
+    chips.forEach(c => c.addEventListener('click', () => selectTool(c.dataset.tool)));
+    $('#shake').hidden = true;
+  }
+})();
+</script>
+
+</body>
+</html>
