@@ -1,0 +1,110 @@
+"""Copy the published Lovable site into a folder that GitHub Pages can serve.
+
+Run by .github/workflows/sync-lovable.yml. Standard library only.
+
+  python .github/scripts/mirror_lovable.py <out_dir>
+
+Env:
+  LOVABLE_URL  published Lovable site (default https://atrangistudio.lovable.app)
+  LIVE_URL     this GitHub Pages site (default https://bhumikasharmaux.github.io)
+  FORCE        "true" to deploy even if nothing changed
+
+Writes changed=true|false to $GITHUB_OUTPUT. Exits non-zero (so nothing is
+deployed) if the download looks broken.
+"""
+import os
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+SRC = os.environ.get("LOVABLE_URL", "https://atrangistudio.lovable.app").rstrip("/") + "/"
+LIVE = os.environ.get("LIVE_URL", "https://bhumikasharmaux.github.io").rstrip("/") + "/"
+FORCE = os.environ.get("FORCE", "false").lower() == "true"
+OUT = Path(sys.argv[1]).resolve()
+OUT.mkdir(parents=True, exist_ok=True)
+HOST = urlparse(SRC).netloc
+UA = {"User-Agent": "Mozilla/5.0 (portfolio sync)"}
+
+REF = re.compile(r"""["'(`]\s*(/?(?:assets|lovable-uploads|images|img|fonts)/[^"'()`\s?#]+)""")
+TOP = re.compile(r"""(?:href|src|content)=["'](/[^"'?#]+\.(?:png|jpe?g|webp|svg|ico|txt|xml|webmanifest|json))["']""")
+# Lovable's own analytics script only works on lovable.app; on GitHub it 404s.
+LOVABLE_ANALYTICS = re.compile(r"<script[^>]*/__l5e/[^>]*>\s*</script>\s*")
+
+
+def get(url: str) -> bytes:
+    last = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(3 * (attempt + 1))
+    raise last
+
+
+def save(path: str, data: bytes) -> None:
+    p = (OUT / path.lstrip("/")).resolve()
+    assert str(p).startswith(str(OUT)), path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(data)
+
+
+def output(key: str, value: str) -> None:
+    print(f"{key}={value}")
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            f.write(f"{key}={value}\n")
+
+
+index = get(SRC + f"?sync={int(time.time())}").decode("utf-8")
+index = LOVABLE_ANALYTICS.sub("", index)
+if 'id="root"' not in index or not re.search(r'src="/assets/[^"]+\.js"', index):
+    sys.exit("Lovable index.html looks wrong (no root div or app script); not deploying.")
+
+queue = set(REF.findall(index)) | set(TOP.findall(index)) | {"/favicon.ico", "/robots.txt", "/placeholder.svg"}
+required = set(REF.findall(index))  # the app's own js/css must download
+done, failed = set(), []
+while queue:
+    path = "/" + queue.pop().lstrip("/")
+    if path in done:
+        continue
+    done.add(path)
+    url = urljoin(SRC, path)
+    if urlparse(url).netloc != HOST:
+        continue
+    try:
+        data = get(url)
+    except Exception as e:  # noqa: BLE001
+        failed.append(f"{path}: {e}")
+        continue
+    if path.endswith(".js") and b"formsubmit.co" in data:
+        # FormSubmit can take >20 s to answer; give the contact form 90 s.
+        data = data.replace(b"AbortSignal.timeout(2e4)", b"AbortSignal.timeout(9e4)")
+    save(path, data)
+    if path.endswith((".js", ".css", ".html")):
+        for ref in REF.findall(data.decode("utf-8", "ignore")):
+            ref = "/" + ref.lstrip("/")
+            if ref not in done:
+                queue.add(ref)
+
+missing = [f for f in failed if f.split(":")[0].lstrip("/") in {r.lstrip("/") for r in required}]
+if missing:
+    sys.exit("Could not download app files; not deploying:\n" + "\n".join(missing))
+for f in failed:
+    print("warning: skipped", f)
+
+save("index.html", index.encode("utf-8"))
+save("404.html", index.encode("utf-8"))  # lets page refreshes on sub-routes load the app
+
+try:
+    live = get(LIVE + f"index.html?sync={int(time.time())}").decode("utf-8")
+except Exception:  # noqa: BLE001
+    live = ""
+changed = FORCE or live.strip() != index.strip()
+print("files:", sum(1 for p in OUT.rglob("*") if p.is_file()))
+output("changed", "true" if changed else "false")
