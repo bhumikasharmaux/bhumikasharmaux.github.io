@@ -1,0 +1,68 @@
+# Keeps bhumikasharmaux.github.io in step with the published Lovable site.
+# Every 15 minutes it downloads https://atrangistudio.lovable.app and, if it
+# changed, deploys it to GitHub Pages. Run it by hand from the Actions tab
+# ("Run workflow") to update right away.
+name: Sync from Lovable
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Deploy even if nothing changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Start from the files already in this repo (img/ etc.)
+        run: rsync -a --exclude .git --exclude .github --exclude _site --exclude README.md ./ _site/
+
+      - name: Download the published Lovable site
+        id: mirror
+        env:
+          FORCE: ${{ inputs.force || 'false' }}
+        run: python .github/scripts/mirror_lovable.py _site
+
+      - if: steps.mirror.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+
+      - if: steps.mirror.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - if: steps.mirror.outputs.changed == 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      # GitHub pauses scheduled workflows after 60 days without repo activity.
+      # Re-enabling it on every run keeps the schedule alive.
+      - name: Keep the schedule switched on
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/sync-lovable.yml/enable"
