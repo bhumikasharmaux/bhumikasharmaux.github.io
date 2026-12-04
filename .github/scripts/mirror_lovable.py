@@ -20,7 +20,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-SRC = os.environ.get("LOVABLE_URL", "https://atrangistudio.lovable.app").rstrip("/") + "/"
+SRC = os.environ.get("LOVABLE_URL", "https://bhumikasharma.lovable.app").rstrip("/") + "/"
 LIVE = os.environ.get("LIVE_URL", "https://bhumikasharmaux.github.io").rstrip("/") + "/"
 FORCE = os.environ.get("FORCE", "false").lower() == "true"
 OUT = Path(sys.argv[1]).resolve()
@@ -28,7 +28,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 HOST = urlparse(SRC).netloc
 UA = {"User-Agent": "Mozilla/5.0 (portfolio sync)"}
 
-REF = re.compile(r"""["'(`]\s*(/?(?:assets|lovable-uploads|images|img|fonts)/[^"'()`\s?#]+)""")
+REF = re.compile(r"""["'(`]\s*(/?(?:assets|lovable-uploads|images|img|fonts|__l5e/assets-v1)/[^"'()`\s?#]+)""")
+# Any other site file the app links to by absolute path (résumé PDF, videos, images).
+MEDIA = re.compile(r"""["'`](/[^"'`\s?#()<>]+\.(?:pdf|png|jpe?g|webp|svg|gif|mp4|webm|mov|ico|woff2?|ttf|otf))["'`]""")
+SLUG = re.compile(r"""slug:"([a-z0-9][a-z0-9-]*)\"""")
 TOP = re.compile(r"""(?:href|src|content)=["'](/[^"'?#]+\.(?:png|jpe?g|webp|svg|ico|txt|xml|webmanifest|json))["']""")
 # Lovable's own analytics script only works on lovable.app; on GitHub it 404s.
 LOVABLE_ANALYTICS = re.compile(r"<script[^>]*/__l5e/[^>]*>\s*</script>\s*")
@@ -66,9 +69,9 @@ index = LOVABLE_ANALYTICS.sub("", index)
 if 'id="root"' not in index or not re.search(r'src="/assets/[^"]+\.js"', index):
     sys.exit("Lovable index.html looks wrong (no root div or app script); not deploying.")
 
-queue = set(REF.findall(index)) | set(TOP.findall(index)) | {"/favicon.ico", "/robots.txt", "/placeholder.svg"}
+queue = set(REF.findall(index)) | set(TOP.findall(index)) | set(MEDIA.findall(index)) | {"/favicon.ico", "/robots.txt", "/placeholder.svg"}
 required = set(REF.findall(index))  # the app's own js/css must download
-done, failed = set(), []
+done, failed, slugs = set(), [], set()
 while queue:
     path = "/" + queue.pop().lstrip("/")
     if path in done:
@@ -87,10 +90,12 @@ while queue:
         data = data.replace(b"AbortSignal.timeout(2e4)", b"AbortSignal.timeout(9e4)")
     save(path, data)
     if path.endswith((".js", ".css", ".html")):
-        for ref in REF.findall(data.decode("utf-8", "ignore")):
+        text = data.decode("utf-8", "ignore")
+        for ref in REF.findall(text) + MEDIA.findall(text):
             ref = "/" + ref.lstrip("/")
             if ref not in done:
                 queue.add(ref)
+        slugs.update(SLUG.findall(text))
 
 missing = [f for f in failed if f.split(":")[0].lstrip("/") in {r.lstrip("/") for r in required}]
 if missing:
@@ -100,6 +105,10 @@ for f in failed:
 
 save("index.html", index.encode("utf-8"))
 save("404.html", index.encode("utf-8"))  # lets page refreshes on sub-routes load the app
+# Give each case study a real page (HTTP 200), so shared links preview properly.
+for slug in sorted(slugs):
+    save(f"work/{slug}/index.html", index.encode("utf-8"))
+print("case-study pages:", ", ".join(sorted(slugs)) or "none")
 
 try:
     live = get(LIVE + f"index.html?sync={int(time.time())}").decode("utf-8")
