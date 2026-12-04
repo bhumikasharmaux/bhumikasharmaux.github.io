@@ -115,5 +115,19 @@ try:
 except Exception:  # noqa: BLE001
     live = ""
 changed = FORCE or live.strip() != index.strip()
+if not changed:
+    # Files with fixed names (résumé PDF, favicon...) can change without the page
+    # changing, so compare those byte for byte with what is live.
+    for p in sorted(done):
+        if p.startswith(("/assets/", "/__l5e/")) or not (OUT / p.lstrip("/")).is_file():
+            continue
+        try:
+            same = get(LIVE + p.lstrip("/") + f"?sync={int(time.time())}") == (OUT / p.lstrip("/")).read_bytes()
+        except Exception:  # noqa: BLE001
+            same = False
+        if not same:
+            print("changed file:", p)
+            changed = True
+            break
 print("files:", sum(1 for p in OUT.rglob("*") if p.is_file()))
 output("changed", "true" if changed else "false")
