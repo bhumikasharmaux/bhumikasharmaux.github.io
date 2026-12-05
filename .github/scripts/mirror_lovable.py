@@ -5,7 +5,7 @@ Run by .github/workflows/sync-lovable.yml. Standard library only.
   python .github/scripts/mirror_lovable.py <out_dir>
 
 Env:
-  LOVABLE_URL  published Lovable site (default https://atrangistudio.lovable.app)
+  LOVABLE_URL  published Lovable site (default https://bhumikasharma.lovable.app)
   LIVE_URL     this GitHub Pages site (default https://bhumikasharmaux.github.io)
   FORCE        "true" to deploy even if nothing changed
 
@@ -66,6 +66,11 @@ def output(key: str, value: str) -> None:
 
 index = get(SRC + f"?sync={int(time.time())}").decode("utf-8")
 index = LOVABLE_ANALYTICS.sub("", index)
+# The remix kept the old Atrangi Studio link-preview picture. Use the portfolio's
+# own card (og-image.png, kept in this repo) instead, until Lovable gets a new one.
+OLD_SOCIAL = "social-images/social-1775739386950-image_24.webp"
+if OLD_SOCIAL in index:
+    index = re.sub(r'https://[^"\']*' + re.escape(OLD_SOCIAL), LIVE + "og-image.png", index)
 if 'id="root"' not in index or not re.search(r'src="/assets/[^"]+\.js"', index):
     sys.exit("Lovable index.html looks wrong (no root div or app script); not deploying.")
 
